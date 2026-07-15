@@ -1,0 +1,1306 @@
+<!-- ============================================================
+  КОНДИТЕРСЬКА «НУАР» — інтернет-магазин / dark edition
+  Стиль: темний brutalist-luxe, шоколад + карамель, гострі кути.
+  Вставка в Tilda: блок T123 (HTML-код) → вставити весь код.
+  Весь контент — в об'єкті CONFIG на початку <script>.
+  Без сторонніх бібліотек. Фото мають SVG-fallback:
+  якщо зображення не завантажилось — сайт не «ламається».
+============================================================ -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ===================== ТОКЕНИ (кольори/шрифти з CONFIG) ===================== */
+#nr{
+  --bg:#131110;            /* чорний какао */
+  --bg2:#1B1815;           /* трохи світліший шар */
+  --surface:#211D19;       /* картки */
+  --ink:#F2ECE3;           /* вершковий текст */
+  --ink-dim:#9C948A;       /* приглушений */
+  --amber:#E8A33D;         /* карамель */
+  --amber-hot:#F5B942;
+  --choco:#6B4A2F;         /* молочний шоколад */
+  --line:rgba(242,236,227,.14);
+  --radius:10px;
+  --font-display:'Unbounded',sans-serif;
+  --font-body:'IBM Plex Mono',monospace;
+
+  font-family:var(--font-body);
+  background:var(--bg);
+  color:var(--ink);
+  font-size:15.5px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+#nr *,#nr *::before,#nr *::after{box-sizing:border-box;margin:0;padding:0}
+#nr img{display:block;max-width:100%}
+#nr button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+#nr a{color:inherit;text-decoration:none}
+#nr ul{list-style:none}
+#nr .wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+#nr section{position:relative;padding:100px 0}
+
+#nr ::selection{background:var(--amber);color:var(--bg)}
+
+/* ===================== ТИПОГРАФІКА ===================== */
+#nr .tag{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:11.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--amber);margin-bottom:22px;
+}
+#nr .tag::before{content:"[";color:var(--ink-dim)}
+#nr .tag::after{content:"]";color:var(--ink-dim)}
+#nr .h2{
+  font-family:var(--font-display);font-weight:600;
+  font-size:clamp(26px,4vw,46px);line-height:1.12;text-transform:uppercase;
+  letter-spacing:.01em;margin-bottom:16px;
+}
+/* Контурні слова: fallback — суцільний карамельний колір,
+   контур вмикається лише якщо браузер його підтримує */
+#nr .ol{color:var(--amber)}
+@supports (-webkit-text-stroke:1px #000){
+  #nr .h2 .ol{color:transparent;-webkit-text-stroke:1.5px var(--amber)}
+  #nr .hero h1 .ol{color:transparent;-webkit-text-stroke:2px var(--amber)}
+  #nr .step-num{color:transparent;-webkit-text-stroke:1.5px var(--amber)}
+}
+#nr .sub{color:var(--ink-dim);max-width:560px;margin-bottom:52px;font-size:14.5px}
+
+/* ===================== АНІМАЦІЇ ===================== */
+#nr .rv{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.16,.8,.3,1),transform .8s cubic-bezier(.16,.8,.3,1)}
+#nr .rv.in{opacity:1;transform:none}
+#nr .rv-1{transition-delay:.08s}#nr .rv-2{transition-delay:.16s}#nr .rv-3{transition-delay:.24s}#nr .rv-4{transition-delay:.32s}
+@media(prefers-reduced-motion:reduce){
+  #nr .rv{opacity:1;transform:none;transition:none}
+  #nr *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+/* ===================== КНОПКИ ===================== */
+#nr .btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:16px 30px;font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;
+  border:1.5px solid var(--amber);border-radius:var(--radius);
+  transition:background .25s ease,color .25s ease,transform .25s ease,box-shadow .25s ease;
+}
+#nr .btn-fill{background:var(--amber);color:var(--bg)}
+#nr .btn-fill:hover{background:var(--amber-hot);transform:translate(-2px,-2px);box-shadow:4px 4px 0 rgba(232,163,61,.35)}
+#nr .btn-out{color:var(--amber)}
+#nr .btn-out:hover{background:var(--amber);color:var(--bg);transform:translate(-2px,-2px);box-shadow:4px 4px 0 rgba(232,163,61,.35)}
+#nr .btn:active{transform:none;box-shadow:none}
+
+/* ===================== ТИКЕР ===================== */
+#nr .ticker{
+  overflow:hidden;border-top:1.5px solid var(--amber);border-bottom:1.5px solid var(--amber);
+  background:var(--amber);color:var(--bg);padding:11px 0;
+}
+#nr .ticker-track{display:flex;width:max-content;animation:nr-ticker 26s linear infinite}
+#nr .ticker span{
+  font-size:12.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;
+  padding:0 26px;white-space:nowrap;display:flex;align-items:center;gap:26px;
+}
+#nr .ticker span::after{content:"✳";font-size:14px}
+@keyframes nr-ticker{to{transform:translateX(-50%)}}
+#nr .ticker:hover .ticker-track{animation-play-state:paused}
+
+/* ===================== ШАПКА ===================== */
+#nr .hdr{
+  position:sticky;top:0;z-index:60;background:rgba(19,17,16,.88);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line);
+}
+#nr .hdr-in{display:flex;align-items:center;justify-content:space-between;height:74px;gap:16px}
+#nr .logo{font-family:var(--font-display);font-weight:800;font-size:21px;letter-spacing:.04em;text-transform:uppercase}
+#nr .logo em{font-style:normal;color:var(--amber)}
+#nr .nav{display:flex;gap:4px}
+#nr .nav a{
+  font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-dim);
+  padding:9px 14px;border-radius:var(--radius);transition:color .2s,background .2s;
+}
+#nr .nav a:hover{color:var(--amber);background:rgba(232,163,61,.08)}
+#nr .hdr-right{display:flex;align-items:center;gap:10px}
+#nr .cart-btn{
+  position:relative;display:flex;align-items:center;gap:10px;
+  font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  padding:11px 18px;border:1.5px solid var(--line);border-radius:var(--radius);
+  transition:border-color .25s,color .25s;
+}
+#nr .cart-btn:hover{border-color:var(--amber);color:var(--amber)}
+#nr .cart-count{
+  min-width:21px;height:21px;padding:0 5px;border-radius:6px;background:var(--amber);color:var(--bg);
+  font-size:11.5px;font-weight:600;display:flex;align-items:center;justify-content:center;
+}
+#nr .cart-count.bump{animation:nr-bump .35s ease}
+@keyframes nr-bump{40%{transform:scale(1.4)}}
+#nr .burger{display:none;width:44px;height:44px;border:1.5px solid var(--line);border-radius:var(--radius);align-items:center;justify-content:center;transition:border-color .2s,color .2s}
+#nr .burger:hover{border-color:var(--amber);color:var(--amber)}
+#nr .burger .x{display:none}
+#nr .burger.open .m{display:none}
+#nr .burger.open .x{display:block}
+#nr .mnav{
+  position:fixed;top:74px;left:0;right:0;z-index:59;background:var(--bg);
+  border-bottom:1px solid var(--line);padding:6px 24px 22px;display:none;flex-direction:column;
+  opacity:0;transform:translateY(-12px);transition:opacity .3s,transform .3s;
+  max-height:calc(100dvh - 74px);overflow-y:auto;
+}
+#nr .mnav.show{opacity:1;transform:none}
+#nr .mnav a{
+  padding:16px 2px;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;
+}
+#nr .mnav a span{color:var(--amber)}
+
+/* ===================== HERO ===================== */
+#nr .hero{padding:80px 0 90px;overflow:hidden}
+#nr .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center}
+#nr .hero-meta{
+  display:flex;gap:18px;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ink-dim);margin-bottom:26px;flex-wrap:wrap;
+}
+#nr .hero-meta b{color:var(--amber);font-weight:600}
+#nr .hero h1{
+  font-family:var(--font-display);font-weight:800;text-transform:uppercase;
+  font-size:clamp(38px,5.6vw,72px);line-height:1.04;letter-spacing:.01em;margin-bottom:26px;
+}
+#nr .hero h1 .w{display:inline-block;opacity:0;transform:translateY(30px);animation:nr-up .7s cubic-bezier(.16,.8,.3,1) forwards}
+@keyframes nr-up{to{opacity:1;transform:none}}
+#nr .hero-sub{color:var(--ink-dim);font-size:15px;max-width:440px;margin-bottom:36px}
+#nr .hero-actions{display:flex;gap:14px;flex-wrap:wrap}
+#nr .hero-stats{display:flex;gap:0;margin-top:48px;border:1.5px solid var(--line);border-radius:var(--radius);overflow:hidden}
+#nr .hero-stats div{flex:1;padding:18px 20px;border-right:1.5px solid var(--line)}
+#nr .hero-stats div:last-child{border-right:none}
+#nr .hero-stats b{font-family:var(--font-display);font-weight:600;font-size:22px;display:block;color:var(--amber)}
+#nr .hero-stats span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim)}
+#nr .hero-visual{position:relative}
+#nr .hero-photo{
+  position:relative;border:1.5px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;background:var(--surface);
+}
+#nr .hero-photo img{width:100%;aspect-ratio:4/4.7;object-fit:cover;filter:saturate(.92) contrast(1.04)}
+#nr .hero-photo::after{ /* легка карамельна вуаль */
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(200deg,rgba(232,163,61,.14),transparent 45%);
+}
+#nr .hero-stamp{ /* обертова печатка */
+  position:absolute;top:-46px;right:-40px;width:132px;height:132px;z-index:3;
+  animation:nr-spin 16s linear infinite;
+}
+@keyframes nr-spin{to{transform:rotate(360deg)}}
+#nr .hero-stamp .core{
+  position:absolute;inset:38px;border:1.5px solid var(--amber);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;color:var(--amber);
+  background:var(--bg);
+}
+#nr .hero-note{
+  position:absolute;left:-16px;bottom:30px;z-index:3;
+  background:var(--bg);border:1.5px solid var(--amber);border-radius:var(--radius);
+  padding:14px 18px;font-size:12px;letter-spacing:.06em;
+  box-shadow:6px 6px 0 rgba(232,163,61,.25);
+}
+#nr .hero-note b{color:var(--amber);display:block;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+
+/* ===================== ПЕРЕВАГИ ===================== */
+#nr .ben{padding-top:0}
+#nr .ben-grid{display:grid;grid-template-columns:repeat(4,1fr);border:1.5px solid var(--line);border-radius:var(--radius);overflow:hidden}
+#nr .ben-card{
+  padding:32px 26px;border-right:1.5px solid var(--line);position:relative;
+  transition:background .3s ease;background:transparent;
+}
+#nr .ben-card:last-child{border-right:none}
+#nr .ben-card:hover{background:rgba(232,163,61,.06)}
+#nr .ben-num{font-size:11px;letter-spacing:.2em;color:var(--ink-dim);display:block;margin-bottom:22px}
+#nr .ben-card h3{
+  font-family:var(--font-display);font-weight:600;font-size:15.5px;text-transform:uppercase;
+  margin-bottom:12px;letter-spacing:.02em;
+}
+#nr .ben-card p{font-size:13px;color:var(--ink-dim)}
+#nr .ben-card::after{ /* карамельна риска, що росте */
+  content:"";position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--amber);
+  transition:width .4s ease;
+}
+#nr .ben-card:hover::after{width:100%}
+
+/* ===================== КАТАЛОГ ===================== */
+#nr .catalog{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#nr .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:44px}
+#nr .chip{
+  padding:11px 20px;border:1.5px solid var(--line);border-radius:var(--radius);
+  font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-dim);
+  transition:all .25s ease;
+}
+#nr .chip:hover{border-color:var(--amber);color:var(--amber)}
+#nr .chip.active{background:var(--amber);border-color:var(--amber);color:var(--bg)}
+#nr .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+#nr .card{
+  background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;display:flex;flex-direction:column;position:relative;
+  transition:transform .3s ease,border-color .3s ease,box-shadow .3s ease;
+  animation:nr-in .45s ease both;
+}
+@keyframes nr-in{from{opacity:0;transform:translateY(16px)}}
+#nr .card:hover{transform:translate(-3px,-3px);border-color:var(--amber);box-shadow:6px 6px 0 rgba(232,163,61,.22)}
+#nr .card-num{
+  position:absolute;top:14px;left:14px;z-index:2;
+  font-size:11px;letter-spacing:.16em;color:var(--bg);background:var(--amber);
+  padding:5px 10px;border-radius:6px;font-weight:600;
+}
+#nr .card-img{aspect-ratio:4/3;overflow:hidden;background:var(--bg2);position:relative}
+#nr .card-img img{width:100%;height:100%;object-fit:cover;filter:saturate(.9) contrast(1.05);transition:transform .6s ease,filter .4s ease}
+#nr .card:hover .card-img img{transform:scale(1.06);filter:saturate(1.05) contrast(1.05)}
+#nr .card-body{padding:22px;display:flex;flex-direction:column;flex:1;border-top:1.5px solid var(--line)}
+#nr .card-cat{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin-bottom:10px}
+#nr .card-body h3{
+  font-family:var(--font-display);font-weight:600;font-size:16px;line-height:1.25;
+  text-transform:uppercase;margin-bottom:10px;letter-spacing:.01em;
+}
+#nr .card-body>p{font-size:12.5px;color:var(--ink-dim);margin-bottom:20px;flex:1}
+#nr .card-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#nr .price{font-family:var(--font-display);font-weight:600;font-size:18px;color:var(--amber)}
+#nr .price small{font-family:var(--font-body);font-size:11px;color:var(--ink-dim);font-weight:400}
+#nr .add-btn{
+  padding:11px 18px;border:1.5px solid var(--amber);border-radius:var(--radius);
+  font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);
+  transition:all .25s ease;white-space:nowrap;
+}
+#nr .add-btn:hover{background:var(--amber);color:var(--bg)}
+#nr .add-btn.done{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+
+/* ===================== КРОКИ ===================== */
+#nr .steps-list{border-top:1.5px solid var(--line)}
+#nr .step{
+  display:grid;grid-template-columns:120px 1fr 2fr;gap:30px;align-items:baseline;
+  padding:34px 8px;border-bottom:1.5px solid var(--line);
+  transition:background .3s ease,padding-left .3s ease;
+}
+#nr .step:hover{background:rgba(232,163,61,.05);padding-left:20px}
+#nr .step-num{
+  font-family:var(--font-display);font-weight:800;font-size:34px;color:var(--amber);
+}
+#nr .step h3{font-family:var(--font-display);font-weight:600;font-size:17px;text-transform:uppercase}
+#nr .step p{font-size:13.5px;color:var(--ink-dim)}
+
+/* ===================== ВІДГУКИ ===================== */
+#nr .rev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+#nr .rev{
+  border:1.5px solid var(--line);border-radius:var(--radius);padding:28px;background:var(--surface);
+  display:flex;flex-direction:column;transition:transform .3s ease,border-color .3s;
+}
+#nr .rev:hover{transform:translateY(-5px);border-color:var(--amber)}
+#nr .rev-stars{color:var(--amber);letter-spacing:4px;margin-bottom:18px;font-size:14px}
+#nr .rev p{font-size:13.5px;margin-bottom:22px;flex:1}
+#nr .rev-author{display:flex;align-items:center;gap:12px;border-top:1.5px solid var(--line);padding-top:16px}
+#nr .rev-ava{
+  width:40px;height:40px;border-radius:8px;background:var(--amber);color:var(--bg);
+  display:flex;align-items:center;justify-content:center;font-weight:600;font-family:var(--font-display);
+}
+#nr .rev-author b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+#nr .rev-author span{font-size:11.5px;color:var(--ink-dim)}
+
+/* ===================== FAQ ===================== */
+#nr .faq-list{max-width:820px;margin:0 auto;border-top:1.5px solid var(--line)}
+#nr #nr-faq .wrap{text-align:center}
+#nr .faq-list{text-align:left}
+#nr .faq-item{border-bottom:1.5px solid var(--line)}
+#nr .faq-q{
+  width:100%;display:flex;align-items:baseline;gap:20px;
+  padding:24px 4px;text-align:left;transition:color .25s,padding-left .25s;
+}
+#nr .faq-q:hover{color:var(--amber);padding-left:14px}
+#nr .faq-idx{font-size:11.5px;color:var(--amber);letter-spacing:.1em;flex-shrink:0}
+#nr .faq-q b{font-weight:600;font-size:15px;flex:1}
+#nr .faq-q .pm{color:var(--amber);font-family:var(--font-display);font-size:18px;transition:transform .3s ease}
+#nr .faq-item.open .faq-q .pm{transform:rotate(45deg)}
+#nr .faq-a{max-height:0;overflow:hidden;transition:max-height .35s ease}
+#nr .faq-a p{padding:0 4px 24px 46px;color:var(--ink-dim);font-size:13.5px;max-width:640px}
+
+/* ===================== КОНТАКТИ ===================== */
+#nr .cnt{background:var(--bg2);border-top:1px solid var(--line)}
+#nr .cnt-grid{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:start}
+#nr .cnt-list li{
+  display:flex;gap:18px;padding:20px 4px;border-bottom:1.5px solid var(--line);
+  align-items:baseline;transition:padding-left .25s;
+}
+#nr .cnt-list li:hover{padding-left:14px}
+#nr .cnt-list b{
+  font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-dim);
+  flex:0 0 110px;
+}
+#nr .cnt-list a,#nr .cnt-list .val{font-size:15px;font-weight:500}
+#nr .cnt-list a:hover{color:var(--amber)}
+#nr .cnt-photo{border:1.5px solid var(--line);border-radius:var(--radius);overflow:hidden;position:relative}
+#nr .cnt-photo img{width:100%;aspect-ratio:5/4;object-fit:cover;filter:saturate(.9)}
+#nr .cnt-photo figcaption{
+  position:absolute;left:14px;bottom:14px;background:var(--bg);border:1.5px solid var(--amber);
+  border-radius:8px;padding:8px 14px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);
+}
+
+/* ===================== FOOTER ===================== */
+#nr .foot{padding:64px 0 30px;border-top:1.5px solid var(--amber)}
+#nr .foot-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:40px;margin-bottom:46px}
+#nr .foot p{font-size:13px;color:var(--ink-dim);max-width:320px;margin-top:14px}
+#nr .foot h4{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--amber);margin-bottom:18px}
+#nr .foot li{margin-bottom:11px;font-size:13.5px;color:var(--ink-dim)}
+#nr .foot a:hover{color:var(--amber)}
+#nr .foot-bottom{
+  border-top:1.5px solid var(--line);padding-top:24px;font-size:11.5px;color:var(--ink-dim);
+  display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;letter-spacing:.06em;
+}
+
+/* ===================== КОШИК (drawer) ===================== */
+#nr .overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:90;
+  opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;backdrop-filter:blur(3px);
+}
+#nr .overlay.show{opacity:1;visibility:visible}
+#nr .drawer{
+  position:fixed;top:0;right:0;height:100%;width:min(440px,100%);z-index:100;
+  background:var(--bg);border-left:1.5px solid var(--amber);display:flex;flex-direction:column;
+  transform:translateX(100%);transition:transform .4s cubic-bezier(.22,.8,.3,1);
+}
+#nr .drawer.show{transform:none}
+#nr .drawer-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:22px 24px;border-bottom:1.5px solid var(--line);
+}
+#nr .drawer-head h3{font-family:var(--font-display);font-weight:600;font-size:17px;text-transform:uppercase}
+#nr .drawer-head h3 span{color:var(--amber)}
+#nr .drawer-close{
+  width:40px;height:40px;border:1.5px solid var(--line);border-radius:var(--radius);
+  display:flex;align-items:center;justify-content:center;transition:all .25s;
+}
+#nr .drawer-close:hover{border-color:var(--amber);color:var(--amber);transform:rotate(90deg)}
+#nr .drawer-body{flex:1;overflow-y:auto;padding:10px 24px}
+#nr .cart-empty{text-align:center;color:var(--ink-dim);padding:70px 12px;font-size:13.5px;letter-spacing:.04em}
+#nr .cart-empty .big{font-family:var(--font-display);font-size:40px;color:var(--amber);display:block;margin-bottom:14px}
+#nr .cart-item{display:flex;gap:14px;padding:18px 0;border-bottom:1.5px solid var(--line)}
+#nr .cart-item img{width:70px;height:70px;object-fit:cover;border-radius:8px;border:1.5px solid var(--line)}
+#nr .ci-info{flex:1;min-width:0}
+#nr .ci-info h4{font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+#nr .ci-price{font-size:11.5px;color:var(--ink-dim);margin-bottom:12px}
+#nr .ci-row{display:flex;align-items:center;justify-content:space-between}
+#nr .qty{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:8px;padding:5px 10px}
+#nr .qty button{width:22px;height:22px;font-size:15px;color:var(--ink-dim);transition:color .2s;line-height:1}
+#nr .qty button:hover{color:var(--amber)}
+#nr .qty span{font-size:13px;font-weight:600;min-width:18px;text-align:center}
+#nr .ci-sum{font-weight:600;font-size:13.5px;color:var(--amber)}
+#nr .ci-del{color:var(--ink-dim);transition:color .2s;margin-left:auto}
+#nr .ci-del:hover{color:var(--amber)}
+#nr .drawer-foot{border-top:1.5px solid var(--amber);padding:20px 24px;background:var(--bg2)}
+#nr .total-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}
+#nr .total-row span{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-dim)}
+#nr .total-row b{font-family:var(--font-display);font-weight:600;font-size:24px;color:var(--amber)}
+#nr .drawer-foot .btn{width:100%}
+#nr .order-ok{
+  border:1.5px solid var(--amber);border-radius:var(--radius);background:rgba(232,163,61,.1);
+  color:var(--amber);padding:14px;font-size:12.5px;text-align:center;margin-bottom:14px;letter-spacing:.03em;
+}
+
+/* ===================== ТОСТ ===================== */
+#nr .toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);z-index:110;
+  background:var(--amber);color:var(--bg);padding:13px 24px;border-radius:var(--radius);
+  font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  opacity:0;transition:transform .35s ease,opacity .35s ease;pointer-events:none;
+  box-shadow:6px 6px 0 rgba(232,163,61,.3);
+}
+#nr .toast.show{transform:translate(-50%,0);opacity:1}
+
+/* ===================== АДАПТИВ ===================== */
+@media(min-width:1440px){
+  #nr .wrap{max-width:1320px}
+  #nr section{padding:116px 0}
+}
+@media(max-width:1120px){
+  #nr .hero-grid{gap:40px}
+  #nr .grid{gap:18px}
+  #nr .step{grid-template-columns:90px 1fr 1.6fr;gap:22px}
+}
+@media(max-width:1024px){
+  #nr .nav{display:none}
+  #nr .burger{display:flex}
+  #nr .mnav{display:flex;visibility:hidden;pointer-events:none}
+  #nr .mnav.show{visibility:visible;pointer-events:auto}
+  #nr .grid{grid-template-columns:repeat(2,1fr)}
+  #nr .ben-grid{grid-template-columns:repeat(2,1fr)}
+  #nr .ben-card:nth-child(2n){border-right:none}
+  #nr .ben-card:nth-child(-n+2){border-bottom:1.5px solid var(--line)}
+  #nr .rev-grid{grid-template-columns:repeat(2,1fr)}
+  #nr .rev:last-child{grid-column:1/-1}
+}
+@media(max-width:860px){
+  #nr section{padding:72px 0}
+  #nr .hero{padding:48px 0 70px}
+  #nr .hero-grid{grid-template-columns:1fr;gap:48px}
+  #nr .hero-visual{max-width:500px;margin:0 auto;width:100%}
+  #nr .hero-stamp{top:-30px;right:-8px;width:110px;height:110px}
+  #nr .hero-stamp .core{inset:32px}
+  #nr .hero-note{left:6px}
+  #nr .cnt-grid{grid-template-columns:1fr;gap:40px}
+  #nr .cnt-photo{order:-1}
+  #nr .foot-grid{grid-template-columns:1fr 1fr}
+  #nr .step{grid-template-columns:70px 1fr;gap:8px 20px}
+  #nr .step p{grid-column:2}
+}
+@media(max-width:640px){
+  #nr{font-size:14.5px}
+  #nr .wrap{padding:0 18px}
+  #nr section{padding:60px 0}
+  #nr .hdr-in{height:64px}
+  #nr .mnav{top:64px;max-height:calc(100dvh - 64px)}
+  #nr .logo{font-size:17px}
+  #nr .cart-btn .cart-label{display:none}
+  #nr .cart-btn{padding:11px 13px}
+  #nr .h2{margin-bottom:12px}
+  #nr .sub{margin-bottom:40px;font-size:13.5px}
+  #nr .tag{margin-bottom:16px}
+
+  /* Hero */
+  #nr .hero{padding:40px 0 64px}
+  #nr .hero-grid{gap:40px}
+  #nr .hero-meta{gap:12px;margin-bottom:20px;font-size:10.5px}
+  #nr .hero h1{font-size:clamp(30px,9.6vw,38px);margin-bottom:20px}
+  #nr .hero-sub{font-size:13.5px;margin-bottom:28px}
+  #nr .hero-actions{gap:10px}
+  #nr .hero-actions .btn{width:100%}
+  #nr .hero-stats{flex-direction:column;margin-top:36px}
+  #nr .hero-stats div{border-right:none;border-bottom:1.5px solid var(--line);padding:14px 18px;
+    display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  #nr .hero-stats div:last-child{border-bottom:none}
+  #nr .hero-stats b{font-size:19px}
+  #nr .hero-photo img{aspect-ratio:4/4.2}
+  #nr .hero-stamp{width:92px;height:92px;top:-18px;right:2px}
+  #nr .hero-stamp svg{width:92px;height:92px}
+  #nr .hero-stamp .core{inset:27px}
+  #nr .hero-note{left:8px;bottom:14px;padding:11px 14px;font-size:11px;
+    box-shadow:4px 4px 0 rgba(232,163,61,.25)}
+
+  /* Каталог */
+  #nr .grid{grid-template-columns:1fr;gap:16px}
+  #nr .ben-grid{grid-template-columns:1fr}
+  #nr .ben-card{border-right:none!important;border-bottom:1.5px solid var(--line);padding:26px 20px}
+  #nr .ben-card:last-child{border-bottom:none}
+  #nr .filters{gap:8px;margin:0 -18px 34px;padding:0 18px 6px;flex-wrap:nowrap;
+    overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  #nr .filters::-webkit-scrollbar{display:none}
+  #nr .chip{white-space:nowrap;flex-shrink:0}
+  #nr .card-body{padding:18px}
+
+  /* Відгуки / кроки / FAQ */
+  #nr .rev-grid{grid-template-columns:1fr;gap:14px}
+  #nr .rev{padding:22px 20px}
+  #nr .rev:last-child{grid-column:auto}
+  #nr .step{padding:24px 4px;gap:6px 16px}
+  #nr .step:hover{padding-left:4px} /* зсув при hover недоречний на тачі */
+  #nr .step-num{font-size:24px}
+  #nr .step h3{font-size:15px}
+  #nr .faq-q{padding:20px 2px;gap:14px}
+  #nr .faq-q:hover{padding-left:2px}
+  #nr .faq-q b{font-size:14px}
+  #nr .faq-a p{padding-left:2px;font-size:13px}
+
+  /* Контакти */
+  #nr .cnt-list li{flex-direction:column;gap:4px;align-items:flex-start;padding:16px 2px}
+  #nr .cnt-list li:hover{padding-left:2px}
+  #nr .cnt-list b{flex:none}
+  #nr .cnt-photo figcaption{left:10px;bottom:10px;padding:7px 12px;font-size:10px}
+
+  /* Кошик / футер / тикер */
+  #nr .drawer{width:100%;border-left:none}
+  #nr .foot{padding:52px 0 26px}
+  #nr .foot-grid{grid-template-columns:1fr;gap:30px}
+  #nr .foot-bottom{flex-direction:column;align-items:center;text-align:center;gap:8px}
+  #nr .toast{width:calc(100% - 32px);text-align:center;bottom:calc(16px + env(safe-area-inset-bottom))}
+  #nr .ticker{padding:9px 0}
+  #nr .ticker span{padding:0 16px;gap:16px;font-size:10.5px}
+  #nr .ticker-track{animation-duration:20s}
+}
+@media(max-width:400px){
+  #nr .wrap{padding:0 14px}
+  #nr .hero h1{font-size:27px}
+  #nr .hero-stamp{display:none} /* на найменших екранах печатка лише заважає */
+  #nr .card-foot{flex-wrap:wrap;gap:12px}
+  #nr .add-btn{width:100%;padding:13px;text-align:center}
+  #nr .cart-item img{width:58px;height:58px}
+  #nr .drawer-head,#nr .drawer-foot{padding-left:16px;padding-right:16px}
+  #nr .drawer-body{padding:8px 16px}
+  #nr .filters{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px}
+}
+/* Альбомна орієнтація телефона */
+@media(max-height:520px) and (orientation:landscape){
+  #nr .hero{padding:32px 0 48px}
+  #nr .hero-grid{grid-template-columns:1.1fr .9fr;gap:30px}
+  #nr .hero-actions .btn{width:auto}
+  #nr .hero-stats{flex-direction:row}
+  #nr .hero-stats div{border-bottom:none;border-right:1.5px solid var(--line);display:block}
+  #nr .hero-stats div:last-child{border-right:none}
+}
+@media(hover:none) and (pointer:coarse){
+  #nr .btn,#nr .add-btn,#nr .chip,#nr .faq-q{min-height:46px}
+  #nr .qty button{width:32px;height:32px}
+  #nr .card:hover,#nr .rev:hover{transform:none;box-shadow:none}
+  #nr .card:active{transform:scale(.985)}
+  #nr .hero-stamp{animation-duration:26s} /* повільніше обертання — менше навантаження */
+}
+</style>
+
+<div id="nr">
+
+  <!-- ТИКЕР -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track" id="nr-ticker"></div>
+  </div>
+
+  <!-- ШАПКА -->
+  <header class="hdr">
+    <div class="wrap hdr-in">
+      <a href="#nr-hero" class="logo">НУ<em>АР</em></a>
+      <nav class="nav" aria-label="Меню">
+        <a href="#nr-catalog">Каталог</a>
+        <a href="#nr-steps">Замовлення</a>
+        <a href="#nr-reviews">Відгуки</a>
+        <a href="#nr-faq">FAQ</a>
+        <a href="#nr-contacts">Контакти</a>
+      </nav>
+      <div class="hdr-right">
+        <button class="cart-btn" id="nr-open-cart" aria-label="Відкрити кошик">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+          <span class="cart-label">Кошик</span>
+          <span class="cart-count" id="nr-cart-count">0</span>
+        </button>
+        <button class="burger" id="nr-burger" aria-label="Відкрити меню" aria-expanded="false">
+          <svg class="m" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          <svg class="x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="mnav" id="nr-mnav" aria-label="Мобільне меню">
+      <a href="#nr-catalog">Каталог <span>→</span></a>
+      <a href="#nr-steps">Замовлення <span>→</span></a>
+      <a href="#nr-reviews">Відгуки <span>→</span></a>
+      <a href="#nr-faq">FAQ <span>→</span></a>
+      <a href="#nr-contacts">Контакти <span>→</span></a>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero" id="nr-hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="hero-meta" id="nr-hero-meta"></div>
+        <h1 id="nr-hero-title"></h1>
+        <p class="hero-sub rv" id="nr-hero-sub"></p>
+        <div class="hero-actions rv rv-1">
+          <a href="#nr-catalog" class="btn btn-fill" id="nr-hero-cta"></a>
+          <a href="#nr-steps" class="btn btn-out">Як замовити</a>
+        </div>
+        <div class="hero-stats rv rv-2" id="nr-hero-stats"></div>
+      </div>
+      <div class="hero-visual rv rv-1">
+        <div class="hero-photo">
+          <img id="nr-hero-img" alt="Авторський шоколадний торт кондитерської НУАР">
+        </div>
+        <div class="hero-stamp" aria-hidden="true">
+          <svg viewBox="0 0 132 132" width="132" height="132">
+            <defs><path id="nr-circ" d="M66,66 m-52,0 a52,52 0 1,1 104,0 a52,52 0 1,1 -104,0"/></defs>
+            <text font-size="11.5" letter-spacing="3.5" fill="#E8A33D" font-family="IBM Plex Mono,monospace" font-weight="600">
+              <textPath href="#nr-circ">РУЧНА РОБОТА • СВІЖА ВИПІЧКА • KYIV • </textPath>
+            </text>
+          </svg>
+          <span class="core">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16h16"/><path d="M12 11V7q-3 0-3-3q3 0 3 3 0-3 3-3 0 3-3 3"/></svg>
+          </span>
+        </div>
+        <div class="hero-note">
+          <b id="nr-hero-note-title"></b>
+          <span id="nr-hero-note-text"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ПЕРЕВАГИ -->
+  <section class="ben">
+    <div class="wrap">
+      <div class="ben-grid" id="nr-ben-grid"></div>
+    </div>
+  </section>
+
+  <!-- КАТАЛОГ -->
+  <section class="catalog" id="nr-catalog">
+    <div class="wrap">
+      <span class="tag rv">Каталог</span>
+      <h2 class="h2 rv">Меню <span class="ol">майстерні</span></h2>
+      <p class="sub rv">15 позицій, які ми печемо щодня з темного бельгійського шоколаду, фермерських вершків і зовсім без компромісів.</p>
+      <div class="filters rv" id="nr-filters"></div>
+      <div class="grid" id="nr-grid"></div>
+    </div>
+  </section>
+
+  <!-- КРОКИ -->
+  <section id="nr-steps">
+    <div class="wrap">
+      <span class="tag rv">Процес</span>
+      <h2 class="h2 rv">Як зробити <span class="ol">замовлення</span></h2>
+      <p class="sub rv">Чотири кроки від «хочу торт» до «де ви були все моє життя».</p>
+      <div class="steps-list" id="nr-steps-list"></div>
+    </div>
+  </section>
+
+  <!-- ВІДГУКИ -->
+  <section id="nr-reviews">
+    <div class="wrap">
+      <span class="tag rv">Відгуки</span>
+      <h2 class="h2 rv">Що кажуть <span class="ol">гості</span></h2>
+      <p class="sub rv">Чесні враження людей, які вже скуштували наш шоколад.</p>
+      <div class="rev-grid" id="nr-rev-grid"></div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="nr-faq">
+    <div class="wrap">
+      <span class="tag rv">FAQ</span>
+      <h2 class="h2 rv">Часті <span class="ol">запитання</span></h2>
+      <p class="sub rv" style="margin-left:auto;margin-right:auto">Коротко про головне. Решту розповімо телефоном.</p>
+      <div class="faq-list rv" id="nr-faq-list"></div>
+    </div>
+  </section>
+
+  <!-- КОНТАКТИ -->
+  <section class="cnt" id="nr-contacts">
+    <div class="wrap">
+      <span class="tag rv">Контакти</span>
+      <h2 class="h2 rv">Знайти <span class="ol">нас</span></h2>
+      <div class="cnt-grid" style="margin-top:44px">
+        <ul class="cnt-list rv" id="nr-cnt-list"></ul>
+        <figure class="cnt-photo rv rv-1">
+          <img id="nr-cnt-img" alt="Інтер'єр кондитерської НУАР">
+          <figcaption>Наша майстерня</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="foot">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <a href="#nr-hero" class="logo">НУ<em>АР</em></a>
+          <p id="nr-foot-about"></p>
+        </div>
+        <div>
+          <h4>Меню</h4>
+          <ul>
+            <li><a href="#nr-catalog">Каталог</a></li>
+            <li><a href="#nr-steps">Замовлення</a></li>
+            <li><a href="#nr-reviews">Відгуки</a></li>
+            <li><a href="#nr-faq">FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Контакти</h4>
+          <ul id="nr-foot-contacts"></ul>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span id="nr-foot-copy"></span>
+        <span>Dark chocolate only ▪ Kyiv</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- КОШИК -->
+  <div class="overlay" id="nr-overlay"></div>
+  <aside class="drawer" id="nr-drawer" aria-label="Кошик">
+    <div class="drawer-head">
+      <h3>Кошик <span>/ Cart</span></h3>
+      <button class="drawer-close" id="nr-close-cart" aria-label="Закрити кошик">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="nr-cart-body"></div>
+    <div class="drawer-foot" id="nr-cart-foot" hidden>
+      <div class="total-row"><span>Разом</span><b id="nr-total">0 ₴</b></div>
+      <button class="btn btn-fill" id="nr-checkout">Оформити замовлення</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="nr-toast"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   CONFIG — увесь контент сайту. Редагуйте лише цей блок.
+============================================================ */
+const CONFIG = {
+
+  /* ---------- Кольори та шрифти ---------- */
+  theme: {
+    colors: {
+      bg:"#131110", bg2:"#1B1815", surface:"#211D19",
+      ink:"#F2ECE3", inkDim:"#9C948A",
+      amber:"#E8A33D", amberHot:"#F5B942",
+      line:"rgba(242,236,227,.14)"
+    },
+    fonts: {
+      display:"'Unbounded', sans-serif",
+      body:"'IBM Plex Mono', monospace"
+    }
+  },
+
+  /* ---------- Рухомий рядок ---------- */
+  ticker: [
+    "Свіжа випічка щодня", "Темний шоколад 70%", "Доставка по Києву",
+    "Ручна робота", "Замовлення від 2 днів", "Без сумішей і компромісів"
+  ],
+
+  /* ---------- Hero ---------- */
+  hero: {
+    meta: ["Est. 2019", "Kyiv", "Шоколадна майстерня"],
+    /* .ol — контурне слово */
+    title: 'Десерти <span class="ol">темної</span> сторони',
+    subtitle: "Торти й капкейки з характером: темний бельгійський шоколад, солона карамель і мінімум цукру. Для тих, кому набридли «милі» десерти.",
+    cta: "Обрати десерт",
+    image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1000&q=75",
+    note: { title: "48 годин", text: "від замовлення до вручення" },
+    stats: [
+      { value:"7",     label:"років у ремеслі" },
+      { value:"70%",   label:"какао в шоколаді" },
+      { value:"2000+", label:"свят на нашій совісті" }
+    ]
+  },
+
+  /* ---------- Категорії ---------- */
+  categories: [
+    { id:"all",      name:"Все меню" },
+    { id:"holiday",  name:"Святкові торти" },
+    { id:"kids",     name:"Дитячі торти" },
+    { id:"wedding",  name:"Весільні торти" },
+    { id:"cupcakes", name:"Капкейки" }
+  ],
+
+  /* ---------- Товари (15 шт.) ---------- */
+  products: [
+    { id:1,  category:"holiday", name:"Трюфель 70%",
+      desc:"Вологі шоколадні коржі, ганаш із темного бельгійського шоколаду, гіркий какао-велюр.",
+      price:980, unit:"/ кг",
+      image:"https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=70" },
+    { id:2,  category:"holiday", name:"Солона карамель",
+      desc:"Карамельний мус, хрустке празьке дно та фльор-де-сель — солодко, але по-дорослому.",
+      price:1050, unit:"/ кг",
+      image:"https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=800&q=70" },
+    { id:3,  category:"holiday", name:"Праліне-фундук",
+      desc:"Шари фундучного праліне, шоколадного бісквіту й вершкового крему з ноткою рому.",
+      price:1100, unit:"/ кг",
+      image:"https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=800&q=70" },
+    { id:4,  category:"holiday", name:"Чізкейк «Нуар»",
+      desc:"Запечений чізкейк на какао-основі з вишневим конфі та темним шоколадом.",
+      price:920, unit:"/ кг",
+      image:"https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=800&q=70" },
+    { id:5,  category:"holiday", name:"Еспресо-мус",
+      desc:"Кавовий мус на рістретто, шоколадний бісквіт і хрумкий шар із какао-крихти.",
+      price:1150, unit:"/ кг",
+      image:"https://images.unsplash.com/photo-1557925923-cd4648e211a0?auto=format&fit=crop&w=800&q=70" },
+
+    { id:6,  category:"kids", name:"Шоко-динозавр",
+      desc:"Молочний шоколад, багато веселого декору та жодного барвника з пробірки.",
+      price:990, unit:"/ кг",
+      image:"https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?auto=format&fit=crop&w=800&q=70" },
+    { id:7,  category:"kids", name:"Космос",
+      desc:"Дзеркальна глазур «галактика», ванільний бісквіт і карамельний крем.",
+      price:1050, unit:"/ кг",
+      image:"https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=800&q=70" },
+    { id:8,  category:"kids", name:"Полуничний бум",
+      desc:"Легкий йогуртовий крем зі свіжою полуницею — фаворит малечі й батьків.",
+      price:930, unit:"/ кг",
+      image:"https://images.unsplash.com/photo-1562440499-64c9a111f713?auto=format&fit=crop&w=800&q=70" },
+    { id:9,  category:"kids", name:"Банан-шоколад",
+      desc:"Бананові коржі, молочний ганаш і карамелізовані банани всередині.",
+      price:960, unit:"/ кг",
+      image:"https://images.unsplash.com/photo-1558636508-e0db3814bd1d?auto=format&fit=crop&w=800&q=70" },
+
+    { id:10, category:"wedding", name:"Опівнічний",
+      desc:"Триярусний торт у чорному велюрі із золотими акцентами — для сміливих пар.",
+      price:1450, unit:"/ кг",
+      image:"https://images.unsplash.com/photo-1519340241574-2cec6aef0c01?auto=format&fit=crop&w=800&q=70" },
+    { id:11, category:"wedding", name:"Айворі-класика",
+      desc:"Стриманий кремовий торт із живими квітами та начинкою на вибір пари.",
+      price:1350, unit:"/ кг",
+      image:"https://images.unsplash.com/photo-1535254973040-607b474cb50d?auto=format&fit=crop&w=800&q=70" },
+    { id:12, category:"wedding", name:"Рустик-шоколад",
+      desc:"«Голий» шоколадний бісквіт із ягодами та карамельними патьоками.",
+      price:1300, unit:"/ кг",
+      image:"https://images.unsplash.com/photo-1522767131594-6b7e96848fba?auto=format&fit=crop&w=800&q=70" },
+
+    { id:13, category:"cupcakes", name:"Капкейк «Дарк»",
+      desc:"Насичений какао-бісквіт, ганаш 70% і крихта з какао-нібсів.",
+      price:440, unit:"/ 6 шт.",
+      image:"https://images.unsplash.com/photo-1607478900766-efe13248b125?auto=format&fit=crop&w=800&q=70" },
+    { id:14, category:"cupcakes", name:"Капкейк «Карамель»",
+      desc:"Ванільний бісквіт із рідкою солоною карамеллю всередині.",
+      price:420, unit:"/ 6 шт.",
+      image:"https://images.unsplash.com/photo-1426869884541-df7117556757?auto=format&fit=crop&w=800&q=70" },
+    { id:15, category:"cupcakes", name:"Капкейк «Ягода»",
+      desc:"Асорті з малиною, вишнею та чорницею на вершковому крем-чізі.",
+      price:450, unit:"/ 6 шт.",
+      image:"https://images.unsplash.com/photo-1587668178277-295251f900ce?auto=format&fit=crop&w=800&q=70" }
+  ],
+
+  /* ---------- Переваги ---------- */
+  benefits: [
+    { title:"Натуральні інгредієнти", text:"Бельгійський шоколад Callebaut, фермерські вершки, справжня ваніль. Списку Е-шок у нас немає." },
+    { title:"Ручна робота", text:"Кожен торт кондитер збирає вручну. Конвеєра немає — тому двох однакових не буває." },
+    { title:"Швидке виготовлення", text:"Стандарт — 48 годин. Термінові замовлення — за 24, якщо дуже треба." },
+    { title:"Доставка в рефі", text:"Привеземо в охолодженому авто по Києву та області. Торт приїде таким, яким виїхав." }
+  ],
+
+  /* ---------- Кроки ---------- */
+  steps: [
+    { title:"Вибір", text:"Додайте позиції з меню в кошик або опишіть свою ідею — зберемо торт під вас." },
+    { title:"Деталі", text:"Менеджер зв'яжеться протягом години: вага, начинка, напис, дата й адреса." },
+    { title:"Виробництво", text:"Печемо у день видачі. Ніяких заготовок з морозилки — тільки свіже." },
+    { title:"Вручення", text:"Самовивіз із майстерні або доставка точно до свята. Свічки покладемо." }
+  ],
+
+  /* ---------- Відгуки ---------- */
+  reviews: [
+    { name:"Марія Д.", event:"Торт «Солона карамель»", rating:5,
+      text:"Нарешті торт, який не хочеться заїдати чимось несолодким. Ідеальний баланс — з'їли за вечір і не пошкодували ні грама." },
+    { name:"Олексій Р.", event:"Весільний «Опівнічний»", rating:5,
+      text:"Чорний весільний торт — ризик, але гості аплодували. Виглядав як арт-об'єкт, а на смак ще кращий." },
+    { name:"Ірина Т.", event:"60 капкейків на корпоратив", rating:5,
+      text:"Замовляли з лого компанії. Привезли хвилина в хвилину, всі свіжі, дизайн — космос. Тепер тільки сюди." }
+  ],
+
+  /* ---------- FAQ ---------- */
+  faq: [
+    { q:"За скільки днів замовляти?",
+      a:"Стандартні позиції — за 48 годин. Складний декор і весільні торти — за 5–7 днів. Термінові замовлення за 24 години можливі, уточнюйте наявність вікон у менеджера." },
+    { q:"Можна свій дизайн?",
+      a:"Так. Надішліть референс або опишіть ідею — кондитер підготує ескіз і прорахунок. Індивідуальний декор оплачується окремо." },
+    { q:"Наскільки солодкі ваші десерти?",
+      a:"Менш солодкі за класичні. Ми працюємо з темним шоколадом 54–70% і зменшеним цукром — смак какао попереду, цукор на підтанцьовці. Є лінійка без глютену." },
+    { q:"Як працює доставка?",
+      a:"Щодня з 9:00 до 21:00 в охолодженому авто по Києву — від 150 ₴ залежно від району. Самовивіз із майстерні безкоштовний." },
+    { q:"Що як торт пошкодиться в дорозі?",
+      a:"До моменту передачі відповідальність на нас: якщо щось сталося з нашої вини — заміна десерту або повне повернення коштів, без дискусій." }
+  ],
+
+  /* ---------- Контакти ---------- */
+  contacts: {
+    phone:"+380 (63) 700-70-07",
+    email:"order@noir.kyiv.ua",
+    address:"Київ, вул. Рейтарська, 8",
+    schedule:"Щодня 10:00–21:00",
+    instagram:"@noir.kyiv",
+    photo:"https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=1000&q=75"
+  },
+
+  /* ---------- Footer ---------- */
+  footer: {
+    about:"Шоколадна майстерня повного циклу. Печемо торти й капкейки з темним характером із 2019 року.",
+    copyright:"© 2026 Кондитерська «НУАР». Всі права захищено."
+  },
+
+  currency:"₴"
+};
+
+/* ============================================================
+   Далі — логіка сайту. Редагувати не обов'язково.
+============================================================ */
+
+const $  = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const root = $("#nr");
+const esc = s => String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const fmt = n => n.toLocaleString("uk-UA") + " " + CONFIG.currency;
+const pad = n => String(n).padStart(2, "0");
+
+/* ---------- Тема з CONFIG ---------- */
+(function theme(){
+  const c = CONFIG.theme.colors, f = CONFIG.theme.fonts;
+  const map = {
+    "--bg":c.bg,"--bg2":c.bg2,"--surface":c.surface,"--ink":c.ink,"--ink-dim":c.inkDim,
+    "--amber":c.amber,"--amber-hot":c.amberHot,"--line":c.line,
+    "--font-display":f.display,"--font-body":f.body
+  };
+  for (const k in map) root.style.setProperty(k, map[k]);
+})();
+
+/* ============================================================
+   Вбудовані SVG-ілюстрації (fallback для фото) — темна версія
+============================================================ */
+const ART_PAL = {
+  holiday:  { bg1:"#241F1A", bg2:"#191512", main:"#E8A33D", soft:"#8A6A3C", cream:"#2B241D" },
+  kids:     { bg1:"#221D20", bg2:"#171316", main:"#E8A33D", soft:"#9C6B7C", cream:"#2A2226" },
+  wedding:  { bg1:"#201F1B", bg2:"#151412", main:"#D9C9A3", soft:"#8F8468", cream:"#28261F" },
+  cupcakes: { bg1:"#1F1B24", bg2:"#141117", main:"#E8A33D", soft:"#7C6BAE", cream:"#26212C" },
+  shop:     { bg1:"#241F1A", bg2:"#191512", main:"#E8A33D", soft:"#8A6A3C", cream:"#2B241D" }
+};
+
+function artIcon(kind, c){
+  if (kind === "wedding") return `
+    <g transform="translate(400,300)">
+      <rect x="-120" y="58" width="240" height="70" rx="8" fill="${c.cream}" stroke="${c.main}" stroke-width="4"/>
+      <rect x="-88"  y="-8" width="176" height="66" rx="8" fill="${c.cream}" stroke="${c.main}" stroke-width="4"/>
+      <rect x="-56" y="-68" width="112" height="60" rx="8" fill="${c.cream}" stroke="${c.main}" stroke-width="4"/>
+      <path d="M-120 78 h240 M-88 12 h176 M-56 -48 h112" stroke="${c.soft}" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
+      <circle cx="0" cy="-88" r="9" fill="${c.main}"/>
+    </g>`;
+  if (kind === "cupcakes") return `
+    <g transform="translate(400,310)">
+      <path d="M-85 10 L-60 115 Q0 128 60 115 L85 10 Z" fill="${c.cream}" stroke="${c.main}" stroke-width="4"/>
+      <path d="M-56 22 L-44 106 M0 26 V112 M56 22 L44 106" stroke="${c.soft}" stroke-width="3" stroke-linecap="round"/>
+      <path d="M-88 8 q-8-52 40-52 q6-38 48-38 q42 0 48 38 q48 0 40 52 Z" fill="${c.soft}" stroke="${c.main}" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="0" cy="-96" r="12" fill="${c.main}"/>
+    </g>`;
+  if (kind === "kids") return `
+    <g transform="translate(400,315)">
+      <rect x="-115" y="10" width="230" height="100" rx="10" fill="${c.cream}" stroke="${c.main}" stroke-width="4"/>
+      <path d="M-115 36 q14 18 28 0 q14 18 28 0 q14 18 28 0 q14 18 28 0 q14 18 28 0 q14 18 28 0 q14 18 28 0 q14 18 28 0" fill="none" stroke="${c.soft}" stroke-width="4" stroke-linejoin="round"/>
+      <g stroke="${c.main}" stroke-width="4" stroke-linecap="round">
+        <line x1="-56" y1="8" x2="-56" y2="-38"/><line x1="0" y1="8" x2="0" y2="-48"/><line x1="56" y1="8" x2="56" y2="-38"/>
+      </g>
+      <g fill="${c.main}">
+        <ellipse cx="-56" cy="-50" rx="6" ry="10"/><ellipse cx="0" cy="-60" rx="6" ry="10"/><ellipse cx="56" cy="-50" rx="6" ry="10"/>
+      </g>
+    </g>`;
+  return `
+    <g transform="translate(400,310)">
+      <path d="M-150 118 h300" stroke="${c.main}" stroke-width="4" stroke-linecap="round"/>
+      <rect x="-118" y="28" width="236" height="88" rx="10" fill="${c.cream}" stroke="${c.main}" stroke-width="4"/>
+      <rect x="-84" y="-38" width="168" height="66" rx="10" fill="${c.cream}" stroke="${c.main}" stroke-width="4"/>
+      <path d="M-118 52 q12 20 24 0 q12 20 24 0 q12 20 24 0 q12 20 24 0 q12 20 24 0 q12 20 24 0 q12 20 24 0 q12 20 24 0 q12 20 24 0 q12 20 24 0" fill="none" stroke="${c.soft}" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="0" cy="-56" r="11" fill="${c.main}"/>
+      <path d="M2 -68 q12 -14 4 -22" fill="none" stroke="${c.main}" stroke-width="3.5" stroke-linecap="round"/>
+    </g>`;
+}
+
+const artCache = {};
+function artFor(kind){
+  if (artCache[kind]) return artCache[kind];
+  const c = ART_PAL[kind] || ART_PAL.shop;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="${c.bg1}"/><stop offset="1" stop-color="${c.bg2}"/>
+    </linearGradient></defs>
+    <rect width="800" height="600" fill="url(#g)"/>
+    <g stroke="${c.main}" opacity=".12" stroke-width="1">
+      <path d="M0 80 H800 M0 300 H800 M0 520 H800 M200 0 V600 M600 0 V600"/>
+    </g>
+    <g fill="${c.main}" opacity=".2">
+      <circle cx="92" cy="88" r="5"/><circle cx="708" cy="120" r="6"/><circle cx="140" cy="512" r="5"/><circle cx="668" cy="488" r="5"/>
+    </g>
+    ${artIcon(kind, c)}
+  </svg>`;
+  artCache[kind] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  return artCache[kind];
+}
+
+window.nrImgFB = function(img){
+  img.onerror = null;
+  img.src = artFor(img.getAttribute("data-kind") || "shop");
+};
+const imgAttrs = kind => `data-kind="${kind}" onerror="nrImgFB(this)"`;
+function bindFB(img, kind){
+  img.setAttribute("data-kind", kind);
+  img.onerror = () => window.nrImgFB(img);
+}
+
+/* ============================================================
+   РЕНДЕР
+============================================================ */
+
+/* ---------- Тикер: дублюємо стрічку для безшовного циклу ---------- */
+(function ticker(){
+  const items = CONFIG.ticker.map(t => `<span>${esc(t)}</span>`).join("");
+  $("#nr-ticker").innerHTML = items + items;
+})();
+
+/* ---------- Hero ---------- */
+(function hero(){
+  const h = CONFIG.hero;
+  $("#nr-hero-meta").innerHTML = h.meta.map((m, i) =>
+    i === 0 ? `<b>${esc(m)}</b>` : `<span>${esc(m)}</span>`).join('<span aria-hidden="true">/</span>');
+
+  /* пословна анімація зі збереженням контурного span.ol */
+  const t = document.createElement("div");
+  t.innerHTML = h.title;
+  let d = 0.1, html = "";
+  t.childNodes.forEach(node => {
+    const isOl = node.nodeName === "SPAN";
+    node.textContent.trim().split(/\s+/).filter(Boolean).forEach(w => {
+      html += `<span class="w${isOl ? " ol" : ""}" style="animation-delay:${d}s">${esc(w)}</span> `;
+      d += 0.08;
+    });
+  });
+  $("#nr-hero-title").innerHTML = html;
+
+  $("#nr-hero-sub").textContent = h.subtitle;
+  $("#nr-hero-cta").textContent = h.cta;
+  $("#nr-hero-note-title").textContent = h.note.title;
+  $("#nr-hero-note-text").textContent = h.note.text;
+  $("#nr-hero-stats").innerHTML = h.stats.map(s =>
+    `<div><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join("");
+
+  const img = $("#nr-hero-img");
+  bindFB(img, "holiday");
+  img.src = h.image;
+})();
+
+/* ---------- Переваги ---------- */
+$("#nr-ben-grid").innerHTML = CONFIG.benefits.map((b, i) => `
+  <div class="ben-card rv rv-${i + 1}">
+    <span class="ben-num">/${pad(i + 1)}</span>
+    <h3>${esc(b.title)}</h3><p>${esc(b.text)}</p>
+  </div>`).join("");
+
+/* ---------- Каталог ---------- */
+const catName = id => (CONFIG.categories.find(c => c.id === id) || {}).name || "";
+let activeCat = "all";
+
+function renderFilters(){
+  $("#nr-filters").innerHTML = CONFIG.categories.map(c =>
+    `<button class="chip${c.id === activeCat ? " active" : ""}" data-cat="${c.id}">${esc(c.name)}</button>`).join("");
+}
+function renderGrid(){
+  const items = CONFIG.products.filter(p => activeCat === "all" || p.category === activeCat);
+  $("#nr-grid").innerHTML = items.map((p, i) => `
+    <article class="card" style="animation-delay:${i * 40}ms">
+      <span class="card-num">№ ${pad(p.id)}</span>
+      <div class="card-img">
+        <img src="${p.image}" alt="${esc(p.name)}" loading="lazy" ${imgAttrs(p.category)}>
+      </div>
+      <div class="card-body">
+        <span class="card-cat">${esc(catName(p.category))}</span>
+        <h3>${esc(p.name)}</h3>
+        <p>${esc(p.desc)}</p>
+        <div class="card-foot">
+          <div class="price">${fmt(p.price)} <small>${esc(p.unit)}</small></div>
+          <button class="add-btn" data-add="${p.id}">У кошик +</button>
+        </div>
+      </div>
+    </article>`).join("");
+}
+renderFilters(); renderGrid();
+
+$("#nr-filters").addEventListener("click", e => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  activeCat = chip.dataset.cat;
+  renderFilters(); renderGrid();
+});
+
+/* ---------- Кроки ---------- */
+$("#nr-steps-list").innerHTML = CONFIG.steps.map((s, i) => `
+  <div class="step rv rv-${i + 1}">
+    <span class="step-num">${pad(i + 1)}</span>
+    <h3>${esc(s.title)}</h3>
+    <p>${esc(s.text)}</p>
+  </div>`).join("");
+
+/* ---------- Відгуки ---------- */
+$("#nr-rev-grid").innerHTML = CONFIG.reviews.map((r, i) => `
+  <div class="rev rv rv-${i + 1}">
+    <div class="rev-stars">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</div>
+    <p>«${esc(r.text)}»</p>
+    <div class="rev-author">
+      <div class="rev-ava">${esc(r.name.trim()[0])}</div>
+      <div><b>${esc(r.name)}</b><span>${esc(r.event)}</span></div>
+    </div>
+  </div>`).join("");
+
+/* ---------- FAQ ---------- */
+$("#nr-faq-list").innerHTML = CONFIG.faq.map((f, i) => `
+  <div class="faq-item">
+    <button class="faq-q" aria-expanded="false">
+      <span class="faq-idx">${pad(i + 1)}</span>
+      <b>${esc(f.q)}</b>
+      <span class="pm">+</span>
+    </button>
+    <div class="faq-a"><p>${esc(f.a)}</p></div>
+  </div>`).join("");
+
+$("#nr-faq-list").addEventListener("click", e => {
+  const btn = e.target.closest(".faq-q");
+  if (!btn) return;
+  const item = btn.parentElement, ans = $(".faq-a", item);
+  const open = item.classList.contains("open");
+  $$(".faq-item.open", root).forEach(it => {
+    it.classList.remove("open");
+    $(".faq-a", it).style.maxHeight = null;
+    $(".faq-q", it).setAttribute("aria-expanded", "false");
+  });
+  if (!open){
+    item.classList.add("open");
+    ans.style.maxHeight = ans.scrollHeight + "px";
+    btn.setAttribute("aria-expanded", "true");
+  }
+});
+
+/* ---------- Контакти ---------- */
+(function contacts(){
+  const c = CONFIG.contacts;
+  const telHref = "tel:" + c.phone.replace(/[^\d+]/g, "");
+  $("#nr-cnt-list").innerHTML = `
+    <li><b>Телефон</b><a href="${telHref}">${esc(c.phone)}</a></li>
+    <li><b>Email</b><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>
+    <li><b>Адреса</b><span class="val">${esc(c.address)}</span></li>
+    <li><b>Графік</b><span class="val">${esc(c.schedule)}</span></li>
+    <li><b>Instagram</b><span class="val">${esc(c.instagram)}</span></li>`;
+  const img = $("#nr-cnt-img");
+  bindFB(img, "shop");
+  img.src = c.photo;
+  $("#nr-foot-contacts").innerHTML = `
+    <li><a href="${telHref}">${esc(c.phone)}</a></li>
+    <li><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>
+    <li>${esc(c.address)}</li>
+    <li>${esc(c.schedule)}</li>`;
+  $("#nr-foot-about").textContent = CONFIG.footer.about;
+  $("#nr-foot-copy").textContent = CONFIG.footer.copyright;
+})();
+
+/* ============================================================
+   КОШИК
+============================================================ */
+const cart = new Map();
+const drawer = $("#nr-drawer"), overlay = $("#nr-overlay"),
+      cartBody = $("#nr-cart-body"), cartFoot = $("#nr-cart-foot"),
+      countEl = $("#nr-cart-count"), toast = $("#nr-toast");
+let toastTimer, orderPlaced = false;
+
+function openCart(){ drawer.classList.add("show"); overlay.classList.add("show"); }
+function closeCart(){ drawer.classList.remove("show"); overlay.classList.remove("show"); }
+function showToast(msg){
+  toast.textContent = msg;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+}
+function cartTotal(){
+  let sum = 0;
+  cart.forEach((q, id) => {
+    const p = CONFIG.products.find(x => x.id === id);
+    if (p) sum += p.price * q;
+  });
+  return sum;
+}
+function renderCart(){
+  const totalQty = [...cart.values()].reduce((a, b) => a + b, 0);
+  countEl.textContent = totalQty;
+  countEl.classList.remove("bump"); void countEl.offsetWidth; countEl.classList.add("bump");
+
+  if (cart.size === 0){
+    cartBody.innerHTML = `
+      <div class="cart-empty">
+        <span class="big">( · _ · )</span>
+        Кошик порожній.<br>Темна сторона чекає у каталозі.
+      </div>`;
+    cartFoot.hidden = true;
+    return;
+  }
+  cartBody.innerHTML = [...cart.entries()].map(([id, qty]) => {
+    const p = CONFIG.products.find(x => x.id === id);
+    return `
+    <div class="cart-item">
+      <img src="${p.image}" alt="${esc(p.name)}" ${imgAttrs(p.category)}>
+      <div class="ci-info">
+        <h4>${esc(p.name)}</h4>
+        <div class="ci-price">${fmt(p.price)} ${esc(p.unit)}</div>
+        <div class="ci-row">
+          <div class="qty">
+            <button data-dec="${id}" aria-label="Зменшити кількість">−</button>
+            <span>${qty}</span>
+            <button data-inc="${id}" aria-label="Збільшити кількість">+</button>
+          </div>
+          <span class="ci-sum">${fmt(p.price * qty)}</span>
+        </div>
+      </div>
+      <button class="ci-del" data-del="${id}" aria-label="Видалити ${esc(p.name)}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+      </button>
+    </div>`;
+  }).join("");
+  cartFoot.hidden = false;
+  $("#nr-total").textContent = fmt(cartTotal());
+  orderPlaced = false;
+  const ok = $(".order-ok", cartFoot);
+  if (ok) ok.remove();
+}
+function addToCart(id, btn){
+  cart.set(id, (cart.get(id) || 0) + 1);
+  renderCart();
+  const p = CONFIG.products.find(x => x.id === id);
+  showToast(`«${p.name}» — у кошику`);
+  if (btn){
+    btn.classList.add("done");
+    btn.textContent = "Додано ✓";
+    setTimeout(() => { btn.classList.remove("done"); btn.textContent = "У кошик +"; }, 1400);
+  }
+}
+
+root.addEventListener("click", e => {
+  const add = e.target.closest("[data-add]");
+  if (add) return addToCart(+add.dataset.add, add);
+  const inc = e.target.closest("[data-inc]");
+  if (inc){ const id = +inc.dataset.inc; cart.set(id, cart.get(id) + 1); return renderCart(); }
+  const dec = e.target.closest("[data-dec]");
+  if (dec){
+    const id = +dec.dataset.dec, q = cart.get(id) - 1;
+    q <= 0 ? cart.delete(id) : cart.set(id, q);
+    return renderCart();
+  }
+  const del = e.target.closest("[data-del]");
+  if (del){ cart.delete(+del.dataset.del); return renderCart(); }
+});
+
+$("#nr-open-cart").addEventListener("click", () => { closeMenu(); openCart(); });
+$("#nr-close-cart").addEventListener("click", closeCart);
+overlay.addEventListener("click", closeCart);
+
+$("#nr-checkout").addEventListener("click", () => {
+  if (cart.size === 0 || orderPlaced) return;
+  orderPlaced = true;
+  const note = document.createElement("div");
+  note.className = "order-ok";
+  note.textContent = "Прийнято! Менеджер зв'яжеться найближчим часом ▪";
+  cartFoot.prepend(note);
+  cart.clear();
+  setTimeout(() => { renderCart(); closeCart(); }, 2600);
+});
+
+/* ============================================================
+   МЕНЮ / СКРОЛ / REVEAL
+============================================================ */
+const burger = $("#nr-burger"), mnav = $("#nr-mnav");
+function openMenu(){
+  mnav.classList.add("show"); burger.classList.add("open");
+  burger.setAttribute("aria-expanded", "true"); burger.setAttribute("aria-label", "Закрити меню");
+}
+function closeMenu(){
+  mnav.classList.remove("show"); burger.classList.remove("open");
+  burger.setAttribute("aria-expanded", "false"); burger.setAttribute("aria-label", "Відкрити меню");
+}
+burger.addEventListener("click", () => mnav.classList.contains("show") ? closeMenu() : openMenu());
+mnav.addEventListener("click", e => { if (e.target.closest("a")) closeMenu(); });
+window.addEventListener("resize", () => { if (window.innerWidth > 1024) closeMenu(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape"){ closeCart(); closeMenu(); } });
+
+root.addEventListener("click", e => {
+  const a = e.target.closest('a[href^="#nr"]');
+  if (!a) return;
+  const t = $(a.getAttribute("href"));
+  if (t){ e.preventDefault(); t.scrollIntoView({ behavior: "smooth", block: "start" }); }
+});
+
+const io = new IntersectionObserver(es => {
+  es.forEach(en => { if (en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); } });
+}, { threshold: 0.12 });
+$$(".rv", root).forEach(el => io.observe(el));
+
+renderCart();
+})();
+</script>
