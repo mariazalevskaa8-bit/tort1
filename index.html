@@ -1,3 +1,10 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Кондитерська «НУАР» — шоколадна майстерня | Торти на замовлення</title>
+<meta name="description" content="Темний бельгійський шоколад, солона карамель і торти з характером. Виготовлення за 48 годин, доставка по Києву.">
 <!-- ============================================================
   КОНДИТЕРСЬКА «НУАР» — інтернет-магазин / dark edition
   Стиль: темний brutalist-luxe, шоколад + карамель, гострі кути.
@@ -13,6 +20,8 @@
 
 <style>
 /* ===================== ТОКЕНИ (кольори/шрифти з CONFIG) ===================== */
+/* Обнулення body: без цього довкола темного сайту біла рамка */
+html,body{margin:0;padding:0;background:#131110}
 #nr{
   --bg:#131110;            /* чорний какао */
   --bg2:#1B1815;           /* трохи світліший шар */
@@ -542,6 +551,8 @@
 }
 </style>
 
+</head>
+<body>
 <div id="nr">
 
   <!-- ТИКЕР -->
@@ -731,6 +742,17 @@
 <script>
 (function(){
 "use strict";
+
+/* Страховка viewport: якщо сторінку відкрили як окремий файл
+   (не в Tilda) і тег загубився — додаємо його, інакше телефон
+   рендерить десктопну версію у віртуальних 980px */
+if (!document.querySelector('meta[name="viewport"]')){
+  const vp = document.createElement("meta");
+  vp.name = "viewport";
+  vp.content = "width=device-width, initial-scale=1, viewport-fit=cover";
+  document.head.appendChild(vp);
+}
+
 
 /* ============================================================
    CONFIG — увесь контент сайту. Редагуйте лише цей блок.
@@ -1304,3 +1326,6 @@ $$(".rv", root).forEach(el => io.observe(el));
 renderCart();
 })();
 </script>
+
+</body>
+</html>
